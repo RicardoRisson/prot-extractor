@@ -28,7 +28,7 @@ G9FRD7:comments[8].temperatureDependence.texts[0],atividade_em_temperatura;tempe
 K4LLQ2:comments[2].temperatureDependence.texts[0],temperatura_otima,temperatura_otima,temperatura_otima,,,com_sugestoes,incluir,coincide
 L7P9J4:comments[1].temperatureDependence.texts[0],temperatura_otima,temperatura_otima,temperatura_otima,,,com_sugestoes,incluir,coincide
 O08467:comments[5].temperatureDependence.texts[0],temperatura_otima,temperatura_otima,temperatura_otima,,,com_sugestoes,incluir,coincide
-O25613:comments[2].temperatureDependence.texts[0],atividade_em_temperatura;temperatura_otima,temperatura_otima,temperatura_otima,,atividade_em_temperatura,com_sugestoes,incluir,diverge
+O25613:comments[2].temperatureDependence.texts[0],atividade_em_temperatura;temperatura_otima,atividade_em_temperatura;temperatura_otima,atividade_em_temperatura;temperatura_otima,,,com_sugestoes,incluir,coincide
 O27276:comments[3].temperatureDependence.texts[0],atividade_em_temperatura;temperatura_otima,atividade_em_temperatura;temperatura_otima,atividade_em_temperatura;temperatura_otima,,,com_sugestoes,incluir,coincide
 O28344:comments[2].temperatureDependence.texts[0],estabilidade_termica;temperatura_otima,estabilidade_termica;temperatura_otima,estabilidade_termica;temperatura_otima,,,com_sugestoes,incluir,coincide
 O29610:comments[3].temperatureDependence.texts[0],estabilidade_termica;temperatura_otima,estabilidade_termica;temperatura_otima,estabilidade_termica;temperatura_otima,,,com_sugestoes,incluir,coincide

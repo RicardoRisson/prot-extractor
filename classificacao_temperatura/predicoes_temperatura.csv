@@ -46,6 +46,7 @@ K4LLQ2:comments[2].temperatureDependence.texts[0],temperatura_otima,Optimum temp
 L7P9J4:comments[1].temperatureDependence.texts[0],temperatura_otima,Optimum temperature is 40-45 degrees Celsius.,R01,com_sugestoes,
 O08467:comments[5].temperatureDependence.texts[0],temperatura_otima,Optimum temperature is 60 degrees Celsius for both transferase and synthetase activities.,R01,com_sugestoes,
 O25613:comments[2].temperatureDependence.texts[0],temperatura_otima,Optimum temperature is about 35 degrees Celsius.,R01,com_sugestoes,
+O25613:comments[2].temperatureDependence.texts[0],atividade_em_temperatura,Optimum temperature is about 35 degrees Celsius. Activity strongly decreases above this value.,R03,com_sugestoes,
 O27276:comments[3].temperatureDependence.texts[0],temperatura_otima,"Optimum temperature for DNA polymerase is 60 degrees Celsius, functional between 60 and 80 degrees Celsius.",R01,com_sugestoes,
 O27276:comments[3].temperatureDependence.texts[0],atividade_em_temperatura,"Optimum temperature for DNA polymerase is 60 degrees Celsius, functional between 60 and 80 degrees Celsius.",R03,com_sugestoes,
 O27276:comments[3].temperatureDependence.texts[0],atividade_em_temperatura,Exonuclease activity is higher at 70 than 50 degrees Celsius.,R03,com_sugestoes,

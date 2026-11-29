@@ -7,8 +7,8 @@ descricoes_fora_da_comparacao,fonte_externa,3
 descricoes_comparaveis_por_situacao,com_sugestoes,97
 descricoes_comparaveis_por_situacao,parcial,0
 descricoes_comparaveis_por_situacao,sem_decisao,0
-coincidencia_completa_quantidade,total,96
-coincidencia_completa_proporcao,total,0.9897
+coincidencia_completa_quantidade,total,97
+coincidencia_completa_proporcao,total,1.0
 cobertura_quantidade,total,97
 cobertura_proporcao,total,1.0
 descricoes_na_referencia,temperatura_otima,77
@@ -19,12 +19,12 @@ omitidas,temperatura_otima,0
 precisao,temperatura_otima,1.0
 revocacao,temperatura_otima,1.0
 descricoes_na_referencia,atividade_em_temperatura,21
-previsoes,atividade_em_temperatura,20
-corretas,atividade_em_temperatura,20
+previsoes,atividade_em_temperatura,21
+corretas,atividade_em_temperatura,21
 indevidas,atividade_em_temperatura,0
-omitidas,atividade_em_temperatura,1
+omitidas,atividade_em_temperatura,0
 precisao,atividade_em_temperatura,1.0
-revocacao,atividade_em_temperatura,0.9524
+revocacao,atividade_em_temperatura,1.0
 descricoes_na_referencia,estabilidade_termica,30
 previsoes,estabilidade_termica,30
 corretas,estabilidade_termica,30

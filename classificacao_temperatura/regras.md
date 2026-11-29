@@ -1,6 +1,6 @@
 # Catálogo de regras do classificador
 
-**Versão 1, de 29/11/2026.** Primeira versão, escrita a partir dos padrões das 100 descrições anotadas na etapa 2.
+**Versão 2, de 29/11/2026.** A versão 1, escrita a partir dos padrões das 100 descrições anotadas na etapa 2, está preservada na tag `etapa3-intermediaria`. As mudanças da versão 2 estão no fim do catálogo.
 
 O classificador lê somente o `text_original` de cada descrição. Ele não consulta as anotações humanas, a referência, a sequência nem os artigos citados.
 
@@ -48,7 +48,7 @@ Nenhuma regra usa o identificador da proteína, uma frase memorizada ou um valor
   - variação: "activity" com "increases", "decreases", "declines" ou "drops"; "loses (most of its) activity at"; "at lower temperatures" ou "at higher temperatures" sem contexto de exposição;
   - percentual numa temperatura: "X% of activity at", "X% activity is still observable at";
   - comparação: "higher" ou "lower … activity at X than (at) Y", "X-fold higher".
-- **Contexto:** a mesma frase. O trecho começa no início da frase quando a atividade vem depois de um ótimo, para mostrar a que atividade se refere.
+- **Contexto:** a mesma frase. Quando a frase retoma um valor dito antes ("this value", "these temperatures"), a temperatura da frase anterior também conta, e o trecho inclui as duas frases. O trecho começa no início da frase quando a atividade vem depois de um ótimo, para mostrar a que atividade se refere.
 - **Não aplicar quando:** a mesma parte da frase tem exposição prévia (R05) ou uma medida de estabilidade (R06); a frase continua uma incubação da frase anterior (R09); é "retains" ou "maintains activity" sem contexto (R08).
 - **Exemplos:** "Active from 30 to 65 degrees Celsius."; "No activity is detected above 60 degrees Celsius"; "Exonuclease activity is higher at 70 than 50 degrees Celsius".
 
@@ -108,9 +108,20 @@ Nenhuma regra usa o identificador da proteína, uma frase memorizada ou um valor
 - **Não aplicar quando:** "thermophilic" qualifica o organismo ("from the thermophilic bacterium …"). Se a descrição não tiver outra informação de atividade, a frase vai para R11.
 - **Exemplo:** "Optimum temperature is 90 degrees Celsius. The enzyme is highly thermophilic. 50% activity is still observable at 103 degrees Celsius."
 
-## R11: frase com temperatura não reconhecida
+## R11: frase não reconhecida
 
 - **Categoria:** nenhuma. Sinaliza dúvida.
-- **Padrão:** frase que menciona temperatura ("degrees Celsius", "temperature", "heat", "therm…") e não foi classificada por nenhuma regra anterior.
+- **Padrão:** qualquer frase que nenhuma regra anterior classificou, mencione ou não uma temperatura. Frases formadas só por citações são ignoradas.
 - **Contexto:** a mesma frase.
-- **Saída:** situação `parcial` (ou `sem_decisao`), com a observação "frase com temperatura não reconhecida pelas regras", seguida da frase.
+- **Saída:** situação `parcial` (ou `sem_decisao`), com a observação "frase não reconhecida pelas regras". O trecho é a própria frase, para revisão manual.
+
+---
+
+## Mudanças da versão 2
+
+Feitas na rodada de ajustes (passo 8 do guia da etapa 3), a partir das divergências da versão 1.
+
+| Regra | Mudança | Motivo |
+| --- | --- | --- |
+| R03 | Quando a frase retoma um valor anterior ("this value", "these temperatures"), a temperatura da frase anterior passa a contar como contexto. | Na versão 1, "Activity strongly decreases above this value." (O25613) não tinha temperatura escrita e não era reconhecida. O critério segue o esclarecimento 3 do guia de anotação 1.1: a frase anterior pode informar a temperatura a que uma afirmação se refere. |
+| R11 | Passa a sinalizar qualquer frase não classificada, e não só as que mencionam temperatura. | Na versão 1, a mesma frase do O25613 não recebeu categoria e também não foi sinalizada como dúvida: ela desapareceu da saída sem aviso. |
