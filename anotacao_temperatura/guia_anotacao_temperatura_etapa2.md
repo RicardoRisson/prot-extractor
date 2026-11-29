@@ -1,6 +1,6 @@
 # Guia de trabalho: anotação de descrições de temperatura
 
-**Etapa 2 — versão 1.0, de 29/10/2026**
+**Etapa 2 — versão 1.1, de 29/11/2026** (a versão 1.0, de 29/10/2026, foi usada na entrega da etapa 2)
 
 ## O que vamos construir
 
@@ -294,3 +294,12 @@ Pode me enviar dúvidas por e-mail durante o trabalho. Inclua o `description_id`
 - [Manual do UniProt](https://web.expasy.org/docs/userman.html), especialmente a seção *BIOPHYSICOCHEMICAL PROPERTIES*. O campo de dependência de temperatura pode reunir informações de atividade e de estabilidade.
 - [Almeida e Marana (2019): *Optimum temperature may be a misleading parameter in enzyme characterization and application*](https://doi.org/10.1371/journal.pone.0212977). Referência para compreender por que a temperatura ótima depende das condições de avaliação.
 
+## Esclarecimentos da versão 1.1
+
+Acrescentados em 29/11/2026, a partir das decisões do orientador no guia da etapa 3.
+
+- Uma afirmação independente somente sobre pH recebe `outra_informacao`, mesmo dentro de uma descrição que também trata de temperatura. Um valor de pH que acompanha um resultado térmico permanece no trecho desse resultado.
+- "Thermophilic" precisa ser interpretado no contexto. Quando qualifica apenas o organismo de origem, não deve ser transferido automaticamente à proteína.
+- A frase anterior pode informar a atividade, a temperatura ou a incubação a que uma afirmação se refere.
+- Uma decisão esclarecida por artigo deve ter esse apoio registrado, sem acrescentar ao trecho informações ausentes do UniProt.
+- `condicao_experimental` continua reservada a afirmações próprias sobre procedimentos. Condições que acompanham um resultado permanecem junto dele.
