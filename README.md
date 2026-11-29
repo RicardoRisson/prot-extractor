@@ -88,6 +88,9 @@ prot-extractor/
 │   ├── amostra_temperatura.csv              100 descrições de temperatura sorteadas
 │   ├── anotacoes_temperatura.csv            uma linha por afirmação anotada
 │   └── resumo_anotacao.csv                  contagens das categorias e dos status
+├── classificacao_temperatura/               etapa 3: classificação automática de descrições de temperatura
+│   ├── guia_etapa3_classificacao_automatica_temperatura.md
+│   └── referencia_descricoes.csv            categorias humanas por descrição
 ├── codigo/
 │   ├── coletar.py                           coleta e extração
 │   ├── organiza_json.py                     cópias formatadas dos arquivos de originais/
@@ -98,7 +101,8 @@ prot-extractor/
 │   ├── versoes.py                           versões do UniProt, do Python e das bibliotecas
 │   ├── sortear_temperatura.py               sorteio das 100 descrições de temperatura (etapa 2)
 │   ├── verificar_anotacao.py                verificações das anotações (etapa 2)
-│   └── resumo_anotacao.py                   resumo das anotações (etapa 2)
+│   ├── resumo_anotacao.py                   resumo das anotações (etapa 2)
+│   └── gerar_referencia.py                  referência por descrição (etapa 3)
 ├── originais/                               respostas do UniProt, com o conteúdo sem edição
 │   ├── coleta.json                          consulta, datas, versão do UniProt e páginas baixadas
 │   └── pagina_0001.json …                   253 páginas, como chegaram da API
@@ -204,7 +208,14 @@ Uma nova consulta ao site pode trazer registros atualizados. Por isso, a referê
 - [x] Sorteio de 100 descrições de temperatura do corpus completo (semente 42)
 - [x] Anotação das 100 descrições (158 anotações)
 - [x] Verificações e resumo das anotações
-- [ ] Decisão das 4 pendências com o orientador
+- [x] Decisão das 4 pendências com o orientador
+
+**Etapa 3: classificação automática de descrições de temperatura**
+
+- [x] Revisão das anotações e guia de anotação 1.1
+- [x] Referência por descrição (`referencia_descricoes.csv`)
+- [ ] Regras e primeira versão do classificador (entrega intermediária)
+- [ ] Comparação, resumo e análise de erros (entrega final)
 
 ## Fonte e licença dos dados
 
