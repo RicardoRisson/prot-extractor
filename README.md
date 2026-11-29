@@ -84,13 +84,15 @@ prot-extractor/
 ├── relatorio.md                             relatório da etapa 1
 ├── anotacao_temperatura/                    etapa 2: anotação de descrições de temperatura
 │   ├── README.md                            documentação da etapa 2
-│   ├── guia_anotacao_temperatura_etapa2.md  guia usado na anotação (versão 1.0)
+│   ├── guia_anotacao_temperatura_etapa2.md  guia usado na anotação (versão 1.1)
 │   ├── amostra_temperatura.csv              100 descrições de temperatura sorteadas
 │   ├── anotacoes_temperatura.csv            uma linha por afirmação anotada
 │   └── resumo_anotacao.csv                  contagens das categorias e dos status
 ├── classificacao_temperatura/               etapa 3: classificação automática de descrições de temperatura
 │   ├── guia_etapa3_classificacao_automatica_temperatura.md
-│   └── referencia_descricoes.csv            categorias humanas por descrição
+│   ├── referencia_descricoes.csv            categorias humanas por descrição
+│   ├── regras.md                            catálogo das regras do classificador (versão 1)
+│   └── predicoes_temperatura.csv            sugestões do classificador
 ├── codigo/
 │   ├── coletar.py                           coleta e extração
 │   ├── organiza_json.py                     cópias formatadas dos arquivos de originais/
@@ -102,7 +104,8 @@ prot-extractor/
 │   ├── sortear_temperatura.py               sorteio das 100 descrições de temperatura (etapa 2)
 │   ├── verificar_anotacao.py                verificações das anotações (etapa 2)
 │   ├── resumo_anotacao.py                   resumo das anotações (etapa 2)
-│   └── gerar_referencia.py                  referência por descrição (etapa 3)
+│   ├── gerar_referencia.py                  referência por descrição (etapa 3)
+│   └── classificar.py                       classificador por regras (etapa 3)
 ├── originais/                               respostas do UniProt, com o conteúdo sem edição
 │   ├── coleta.json                          consulta, datas, versão do UniProt e páginas baixadas
 │   └── pagina_0001.json …                   253 páginas, como chegaram da API
