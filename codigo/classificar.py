@@ -9,26 +9,22 @@ SAIDA = PASTA / "predicoes_temperatura.csv"
 COLUNAS = ["description_id", "tipo_informacao", "trecho_evidencia", "regra_id", "situacao_metodo", "observacao"]
 I = re.IGNORECASE
 
-# ---------- padrões gerais ----------
 TEMP = r"\d+(?:\.\d+)?\s*(?:degrees?|°C)"
 CITACAO = re.compile(r"\s*\((?:PubMed|By similarity|Ref\.)[^)]*\)", I)
 MENCIONA_TEMPERATURA = re.compile(TEMP + r"|\btemperatures?\b|\bheat|\btherm|\bcold\b", I)
 RETOMA_ANTERIOR = re.compile(r"^\s*(?:at\s+(?:higher|lower)\s+temperatures|above\s+this\s+temperature|at\s+these\s+temperatures)"
                              r"|\bthis\s+value\b|\bthese\s+temperatures\b", I)
 
-# ---------- R01: temperatura ótima ----------
 R01 = [re.compile(r"\boptim(?:um|al)\s+temperatures?\b|\btemperature\s+optimum\b", I),
        re.compile(r"\bis\s+optimal\b(?![^.;]*\bthermo)[^.;]*?\bat\s+" + TEMP, I),
        re.compile(r"(?<!% of its )(?<!% of the )(?<!% of )\b(?:highest|maximal|maximum)\s+activity\s+"
                   r"(?:is\s+|was\s+)?(?:observed\s+|found\s+|obtained\s+)?at\s+" + TEMP, I)]
 OTIMO_EXCLUSAO = re.compile(r"optimal\s+(?:thermo)?stabilit", I)
 
-# ---------- R02: outra informação ----------
 R02_NAO_DETERMINADO = re.compile(r"\boptim\w*\b[^.;]*\bnot\s+(?:be(?:en)?\s+)?determined|\bundetermined\b", I)
 R02_CRESCIMENTO = re.compile(r"\bgrowth\b[^.;]*\btemperature|\btemperature\b[^.;]*\bgrowth\b|\boptim\w*\s+growth\b", I)
 R02_PH = re.compile(r"\bpH\b")
 
-# ---------- R03: atividade em temperatura ----------
 R03 = [re.compile(p, I) for p in [
     r"\b(?:highly\s+)?(?:in)?active\b[^.;]*?\b(?:at|from|up\s+to|above|below|between)\b",
     r"\bno\s+(?:detectable\s+)?activity\b",
@@ -46,11 +42,9 @@ R03 = [re.compile(p, I) for p in [
     r"\b\d+-fold\s+(?:higher|lower)\b",
 ]]
 
-# ---------- R04: estabilidade qualitativa ou com limite ----------
 R04 = re.compile(r"\bthermo-?stab\w*|\bthermo-?labil\w*|\bheat-?(?:labile|stable|sensitive)\b|\btemperature-sensitive\b"
                  r"|\bthermal(?:ly)?\s+stab\w*|\b(?:un)?stable\b|\binstability\b", I)
 
-# ---------- R05: atividade depois de exposição ----------
 R05_RESULTADO = re.compile(r"\bretain|\bremain|\bkeep|\blos[est]\b|\bloses\b|inactivat|unaffected|\bdecreas|\breduc"
                            r"|\bresidual\b|%|\bstable\b|\bno\s+(?:loss|decrease)", I)
 R05 = [re.compile(p, I) for p in [
@@ -61,19 +55,15 @@ R05 = [re.compile(p, I) for p in [
     r"\bincubation\s+at\b[^.;]*?\b(?:decrease|inactivat|reduc|loss|lose)",
 ]]
 
-# ---------- R06: medidas de estabilidade e estrutura ----------
 R06 = [re.compile(r"\bhalf-?\s?life\b|\bmelting\s+temperature\b|\bdenatur\w*|\baggregat\w*|\brenatur\w*|\bunfold\w*", I),
        re.compile(r"\bTm\b")]
 
-# ---------- R07: condição experimental ----------
 R07 = re.compile(r"\b(?:measured|assayed|determined|performed|carried\s+out|conducted|stored|kept)\b[^.;]*?\bat\s+" + TEMP, I)
 RESULTADO = re.compile(r"optim|\bactive\b|\binactive\b|activity\s+\w*\s*(?:increase|decrease|decline|drop)|stab|retain"
                        r"|maintain|%|half-?life|inactivat|\blos[st]\b|\bloses\b", I)
 
-# ---------- R08: dúvida em retains/maintains ----------
 R08 = re.compile(r"\b(?:retains?|retained|maintains?|keeps?)\b[^.;]*?\bactivity\b", I)
 
-# ---------- R10: thermophilic ----------
 R10 = re.compile(r"\bthermophil\w*", I)
 R10_ORGANISMO = re.compile(r"\bthermophil\w*\s+(?:\w+\s+)?(?:bacteri|archae|organism|microorganism|fung|strain|host|species)", I)
 
@@ -113,7 +103,7 @@ def classificar(texto):
     """Devolve (sugestões, dúvidas). Cada item é (categoria, regra, início, fim, observação)."""
     spans = frases(texto)
     sugestoes, duvidas = [], []
-    estado = []  # regras aplicadas em cada frase, para consultar a frase anterior
+    estado = []  
     for k, (ini, fim) in enumerate(spans):
         bruta = texto[ini:fim]
         frase = CITACAO.sub(" ", bruta)
@@ -128,14 +118,12 @@ def classificar(texto):
             sugestoes.append((categoria, regra, inicio, corte, ""))
             aplicadas.add(regra)
 
-        # R02: outra informação (encerra a frase)
         tem_temperatura = MENCIONA_TEMPERATURA.search(frase)
         if R02_NAO_DETERMINADO.search(frase) or R02_CRESCIMENTO.search(frase) or (R02_PH.search(frase) and not tem_temperatura):
             sugerir("outra_informacao", "R02", ini)
             estado.append(aplicadas)
             continue
 
-        # R01: temperatura ótima; o restante da frase segue para as outras regras
         restante = frase
         if not OTIMO_EXCLUSAO.search(frase):
             for padrao in R01:
@@ -147,7 +135,6 @@ def classificar(texto):
                         restante = frase[valor.end():]
                     break
 
-        # Estabilidade: R09, R05, R06, R04
         anterior = estado[k - 1] if k > 0 else set()
         estabilidade = False
         if re.match(r"\s*(?:at\s+(?:higher|lower)\s+temperatures|above\s+this\s+temperature|at\s+these\s+temperatures)", frase, I) \
@@ -165,7 +152,6 @@ def classificar(texto):
                 sugerir("estabilidade_termica", "R04")
                 estabilidade = True
 
-        # Atividade: R08 (dúvida) ou R03, só se não houve estabilidade no restante
         if not estabilidade and tem_temperatura:
             if R08.search(restante) and "R05" not in anterior:
                 if "R03" in anterior:
@@ -177,17 +163,14 @@ def classificar(texto):
             elif algum(R03, restante):
                 sugerir("atividade_em_temperatura", "R03")
 
-        # R10: thermophilic dito da proteína (decidido depois, com a descrição inteira)
         if R10.search(frase) and not R10_ORGANISMO.search(frase) and not aplicadas:
             aplicadas.add("R10?")
 
-        # R07: condição experimental, só sem resultado na frase
         if not aplicadas and R07.search(frase) and not RESULTADO.search(frase):
             sugerir("condicao_experimental", "R07")
 
         estado.append(aplicadas)
 
-    # R10 e R11, que dependem da descrição inteira
     tem_atividade = any(regra in {"R01", "R03"} for _, regra, *_ in sugestoes)
     fim_texto = fim_sem_citacao(texto, *spans[-1]) if spans else len(texto)
     for k, (ini, fim) in enumerate(spans):

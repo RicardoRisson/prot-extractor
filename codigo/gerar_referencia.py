@@ -9,8 +9,6 @@ PASTA = RAIZ / "classificacao_temperatura"
 SAIDA = PASTA / "referencia_descricoes.csv"
 DECIDIDOS = {"anotado", "revisado"}
 
-# Descrições cuja classificação só foi resolvida com informação do artigo original
-# (decisão do orientador no passo 1 do guia da etapa 3).
 FONTE_EXTERNA = {
     "A0A261GRE4": "doi 10.1002/2211-5463.13906",
     "A1A3T0": "doi 10.1007/s00253-020-11084-y",
