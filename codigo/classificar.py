@@ -1,3 +1,13 @@
+"""Classificador por regras das descrições de temperatura (etapa 3).
+
+Implementa o catálogo classificacao_temperatura/regras.md, versão 2.
+Lê somente o text_original da amostra; não consulta anotações nem referência.
+
+Etapa 4: a amostra e a pasta de saída podem ser escolhidas na linha de comando
+(--amostra e --pasta). Sem argumentos, usa os arquivos da etapa 3. As regras,
+os padrões e a divisão em frases não mudaram.
+"""
+import argparse
 import csv
 import re
 from pathlib import Path
@@ -257,5 +267,18 @@ def main():
     print(f"Gravado em {PASTA.name}/{SAIDA.name}")
 
 
+def argumentos():
+    p = argparse.ArgumentParser(description="Aplica as regras da versão 2 a uma amostra de descrições.")
+    p.add_argument("--amostra", default="anotacao_temperatura/amostra_temperatura.csv",
+                   help="CSV com as descrições, relativo à raiz do projeto (padrão: amostra da etapa 3)")
+    p.add_argument("--pasta", default="classificacao_temperatura",
+                   help="pasta de saída, relativa à raiz do projeto (padrão: pasta da etapa 3)")
+    return p.parse_args()
+
+
 if __name__ == "__main__":
+    args = argumentos()
+    AMOSTRA = RAIZ / args.amostra
+    PASTA = RAIZ / args.pasta
+    SAIDA = PASTA / "predicoes_temperatura.csv"
     main()

@@ -1,3 +1,14 @@
+"""Compara as previsões do classificador com a referência humana (etapa 3).
+
+Gera classificacao_temperatura/comparacao_descricoes.csv (passo 6 do guia)
+e classificacao_temperatura/resumo_classificacao.csv (passo 7),
+depois de conferir a estrutura dos arquivos (passo 9).
+
+Etapa 4: a amostra e a pasta (com referência e previsões) podem ser escolhidas
+na linha de comando (--amostra e --pasta). Sem argumentos, usa os arquivos da
+etapa 3. Os critérios de comparação e as métricas não mudaram.
+"""
+import argparse
 import csv
 from collections import defaultdict
 from pathlib import Path
@@ -18,11 +29,17 @@ COLUNAS = ["description_id", "categorias_referencia", "categorias_previstas", "c
            "categorias_indevidas", "categorias_omitidas", "situacao_metodo", "uso_na_comparacao", "resultado"]
 
 
-def ler(caminho):
+def ler(caminho, colunas=("description_id",)):
     if not caminho.exists():
         raise SystemExit(f"{caminho.parent.name}/{caminho.name} não encontrado.")
-    with open(caminho, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    with open(caminho, newline="", encoding="utf-8-sig") as f:
+        leitor = csv.DictReader(f)
+        faltando = [c for c in colunas if c not in (leitor.fieldnames or [])]
+        if faltando:
+            raise SystemExit(f"{caminho.parent.name}/{caminho.name} não tem a(s) coluna(s) {', '.join(faltando)}. "
+                             f"Cabeçalho encontrado: {leitor.fieldnames}. Se o arquivo foi gerado por um script, "
+                             "gere de novo; se foi salvo por uma planilha, ela pode ter trocado o separador.")
+        return list(leitor)
 
 
 def lista(categorias):
@@ -63,7 +80,10 @@ def conferir(amostra, referencia, predicoes):
 
 
 def main():
-    amostra, referencia, predicoes = ler(AMOSTRA), ler(REFERENCIA), ler(PREDICOES)
+    amostra = ler(AMOSTRA, ("description_id", "text_original", "text_normalized"))
+    referencia = ler(REFERENCIA, ("description_id", "categorias_referencia", "uso_na_comparacao"))
+    predicoes = ler(PREDICOES, ("description_id", "tipo_informacao", "trecho_evidencia", "regra_id",
+                                "situacao_metodo", "observacao"))
     conferir(amostra, referencia, predicoes)
 
     previstas, situacao = defaultdict(set), {}
@@ -136,5 +156,21 @@ def main():
     print(f"\nGravados {PASTA.name}/{COMPARACAO.name} e {PASTA.name}/{RESUMO.name}")
 
 
+def argumentos():
+    p = argparse.ArgumentParser(description="Compara previsões e referência de uma amostra.")
+    p.add_argument("--amostra", default="anotacao_temperatura/amostra_temperatura.csv",
+                   help="CSV com as descrições, relativo à raiz do projeto (padrão: amostra da etapa 3)")
+    p.add_argument("--pasta", default="classificacao_temperatura",
+                   help="pasta com referência e previsões, relativa à raiz do projeto (padrão: pasta da etapa 3)")
+    return p.parse_args()
+
+
 if __name__ == "__main__":
+    args = argumentos()
+    AMOSTRA = RAIZ / args.amostra
+    PASTA = RAIZ / args.pasta
+    REFERENCIA = PASTA / "referencia_descricoes.csv"
+    PREDICOES = PASTA / "predicoes_temperatura.csv"
+    COMPARACAO = PASTA / "comparacao_descricoes.csv"
+    RESUMO = PASTA / "resumo_classificacao.csv"
     main()
