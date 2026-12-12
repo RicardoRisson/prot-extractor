@@ -31,12 +31,14 @@ Os padrões, a ordem das regras, a divisão em frases e os critérios de classif
 Da raiz do projeto:
 
 ```bash
-python codigo/agrupar.py   # agrupa as descrições de temperatura e grava grupos_corpus.csv
+python codigo/agrupar.py            # agrupa as descrições de temperatura e grava grupos_corpus.csv
+python codigo/sortear_avaliacao.py  # sorteia os 100 grupos e grava amostra_avaliacao.csv
+python codigo/sortear_revisao.py    # sorteia as 30 descrições da segunda anotação e grava revisao/
 ```
 
-O `agrupar.py` não sobrescreve um `grupos_corpus.csv` existente. Se o arquivo já existir, ele refaz o agrupamento e confere: se o resultado for idêntico, avisa e não altera nada; se for diferente, para com erro.
+O `agrupar.py` não sobrescreve um `grupos_corpus.csv` existente. Se o arquivo já existir, ele refaz o agrupamento e confere: se o resultado for idêntico, avisa e não altera nada; se for diferente, para com erro. Os dois scripts de sorteio também não refazem um sorteio já gravado: se os arquivos de saída existirem, param sem alterar nada.
 
-Os comandos dos próximos passos (sorteio, classificação e comparação) serão acrescentados aqui.
+Os comandos de classificação e comparação serão acrescentados aqui.
 
 ## Agrupamento
 
@@ -55,9 +57,9 @@ A regra foi definida em 11/12/2026, antes do sorteio, e não deve ser alterada d
 3. **Números.** Um número inteiro ou decimal com ponto (como 40 ou 61.5) é trocado pela palavra `num` quando não está colado a uma letra ou a um algarismo. Hífen, porcentagem, grau e as demais pontuações contam como separação. Um número colado a letras faz parte de um nome e é mantido (`hsp70`).
 4. **Separadores.** Todo caractere que não é letra nem algarismo, inclusive o sublinhado, vira espaço. Espaços repetidos viram um só, e os espaços do início e do fim são retirados. As palavras ficam na ordem original.
 
-**Conferência das citações.** Nas 3284 descrições de temperatura, os conteúdos entre parênteses foram listados pela primeira palavra. Foram removidas 399 citações `PubMed:` e 15 `Ref.`; `By similarity` não aparece no texto de nenhuma descrição. Os demais parênteses trazem conteúdo da afirmação (substratos, íons como `(2+)`, condições como `at pH 7.5`, abreviações como `Tm` e faixas de temperatura) e foram mantidos. A única citação de outro formato é `(DOI=10.1016/j.enzmictec.2008.01.009)`, que aparece duas vezes na descrição de Q9S2A5. Ela foi mantida, porque o guia manda remover apenas os três formatos acima; sem ela, essa descrição continuaria no mesmo grupo (G1172, elegível), então o agrupamento não muda.
-
 Palavras como `not`, `after` e `before` não são removidas.
+
+**Conferência das citações.** Nas 3284 descrições de temperatura, os conteúdos entre parênteses foram listados pela primeira palavra. Foram removidas 399 citações `PubMed:` e 15 `Ref.`; `By similarity` não aparece no texto de nenhuma descrição. Os demais parênteses trazem conteúdo da afirmação (substratos, íons como `(2+)`, condições como `at pH 7.5`, abreviações como `Tm` e faixas de temperatura) e foram mantidos. A única citação de outro formato é `(DOI=10.1016/j.enzmictec.2008.01.009)`, que aparece duas vezes na descrição de Q9S2A5. Ela foi mantida, porque o guia manda remover apenas os três formatos acima; sem ela, essa descrição continuaria no mesmo grupo (G1172, elegível), então o agrupamento não muda.
 
 Exemplos, gerados pelo próprio `agrupar.py`:
 
@@ -132,6 +134,16 @@ Esse é um critério prático de separação textual. Ele não demonstra que as 
 
 **Conferência.** O agrupamento foi refeito por uma implementação independente, sem as expressões regulares do `agrupar.py` e comparando todos os pares de textos com frações exatas. O `texto_agrupamento` e os 1243 grupos, com a mesma numeração, saíram idênticos. Os 9 pares ligados por Jaccard são variações mínimas do mesmo texto (uma palavra a mais ou repetida), e o grupo de 1334 descrições reúne apenas o texto "optimum temperature is num degrees celsius", sem ligações indiretas. O critério não reconhece paráfrases: algumas redações próximas às do desenvolvimento continuam elegíveis, como "Optimum temperature is about X degrees Celsius." (17 descrições) e "Optimum temperature is X to Y degrees Celsius." (17).
 
+## Sorteio
+
+Os 1184 grupos elegíveis foram ordenados por `grupo_id`, e 100 foram sorteados sem reposição com `random.Random(1042).sample`. Os grupos sorteados foram percorridos em ordem de `grupo_id`; em cada um, os membros foram ordenados por `description_id` e um foi escolhido com `choice`, no mesmo gerador, sem reiniciá-lo (inclusive nos grupos de um só membro). As 100 descrições foram ordenadas por `description_id` e copiadas do corpus, sem alteração, para `amostra_avaliacao.csv`, com as 11 colunas da amostra da etapa 2. Programa: `codigo/sortear_avaliacao.py`, Python 3.14.8.
+
+A amostra tem 100 identificadores, 100 grupos e 100 proteínas diferentes, sem grupo ou proteína em comum com o desenvolvimento. Dos grupos sorteados, 90 têm uma única descrição. A seleção foi preservada no commit `bac4b69` (tag `etapa4-amostra`), antes do início da anotação, e não será alterada.
+
+## Segunda anotação
+
+Antes da anotação, as 100 descrições da amostra foram ordenadas por `description_id`, e 30 foram sorteadas sem reposição com `random.Random(1043).sample` (`codigo/sortear_revisao.py`, Python 3.14.8). Como o sorteio foi feito antes da anotação, ele não depende das categorias nem das dúvidas encontradas. As 30 descrições estão em `revisao/amostra_revisao.csv`, e `revisao/anotacoes_revisor.csv` é a tabela vazia em que o revisor registra sua leitura. O revisor recebe só esses dois arquivos e o guia de anotação 1.1, sem as anotações do aluno, suas observações ou as previsões do programa.
+
 ## Estado do trabalho
 
 **Entrega intermediária**
@@ -139,9 +151,9 @@ Esse é um critério prático de separação textual. Ele não demonstra que as 
 - [x] Versão avaliada preservada (tag `etapa3-entrega`) e branch `etapa4`
 - [x] Classificador e comparação adaptados, com conferência nas 100 descrições do desenvolvimento
 - [x] Agrupamento do corpus (`grupos_corpus.csv`)
-- [ ] Sorteio de 100 grupos elegíveis, semente 1042 (`amostra_avaliacao.csv`)
+- [x] Sorteio de 100 grupos elegíveis, semente 1042 (`amostra_avaliacao.csv`)
+- [x] Material da segunda anotação, 30 descrições com semente 1043 (`revisao/`)
 - [ ] Anotação das 100 descrições (`anotacoes_iniciais.csv`)
-- [ ] Material da segunda anotação, 30 descrições com semente 1043 (`revisao/`)
 
 **Entrega final**
 
@@ -153,4 +165,4 @@ Esse é um critério prático de separação textual. Ele não demonstra que as 
 
 ## Uso de IA
 
-Um assistente de IA (Claude) foi usado como apoio para auxiliar o desenvolvimento do código de agrupamento (`agrupar.py`) e a adaptação de `classificar.py` e `comparar.py`, conferidos com os arquivos do projeto. A anotação das descrições novas é feita sem consultar IA, o classificador ou os artigos, como pede o guia.
+Um assistente de IA (Claude) foi usado como apoio no código de agrupamento e de sorteio (`agrupar.py`, `sortear_avaliacao.py` e `sortear_revisao.py`), na adaptação de `classificar.py` e `comparar.py`. A anotação das descrições novas é feita sem consultar IA, o classificador ou os artigos, como pede o guia.
