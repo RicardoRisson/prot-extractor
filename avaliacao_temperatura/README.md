@@ -55,6 +55,8 @@ A regra foi definida em 11/12/2026, antes do sorteio, e não deve ser alterada d
 3. **Números.** Um número inteiro ou decimal com ponto (como 40 ou 61.5) é trocado pela palavra `num` quando não está colado a uma letra ou a um algarismo. Hífen, porcentagem, grau e as demais pontuações contam como separação. Um número colado a letras faz parte de um nome e é mantido (`hsp70`).
 4. **Separadores.** Todo caractere que não é letra nem algarismo, inclusive o sublinhado, vira espaço. Espaços repetidos viram um só, e os espaços do início e do fim são retirados. As palavras ficam na ordem original.
 
+**Conferência das citações.** Nas 3284 descrições de temperatura, os conteúdos entre parênteses foram listados pela primeira palavra. Foram removidas 399 citações `PubMed:` e 15 `Ref.`; `By similarity` não aparece no texto de nenhuma descrição. Os demais parênteses trazem conteúdo da afirmação (substratos, íons como `(2+)`, condições como `at pH 7.5`, abreviações como `Tm` e faixas de temperatura) e foram mantidos. A única citação de outro formato é `(DOI=10.1016/j.enzmictec.2008.01.009)`, que aparece duas vezes na descrição de Q9S2A5. Ela foi mantida, porque o guia manda remover apenas os três formatos acima; sem ela, essa descrição continuaria no mesmo grupo (G1172, elegível), então o agrupamento não muda.
+
 Palavras como `not`, `after` e `before` não são removidas.
 
 Exemplos, gerados pelo próprio `agrupar.py`:
@@ -127,6 +129,8 @@ O maior grupo foi excluído por conter descrições do desenvolvimento. Como ele
 O resultado está em `grupos_corpus.csv`, com uma linha por descrição de temperatura e as colunas `description_id`, `accession`, `grupo_id`, `texto_agrupamento`, `situacao_grupo` e `selecionado`. A coluna `selecionado` é preenchida no sorteio.
 
 Esse é um critério prático de separação textual. Ele não demonstra que as proteínas tenham a mesma função nem identifica todas as paráfrases.
+
+**Conferência.** O agrupamento foi refeito por uma implementação independente, sem as expressões regulares do `agrupar.py` e comparando todos os pares de textos com frações exatas. O `texto_agrupamento` e os 1243 grupos, com a mesma numeração, saíram idênticos. Os 9 pares ligados por Jaccard são variações mínimas do mesmo texto (uma palavra a mais ou repetida), e o grupo de 1334 descrições reúne apenas o texto "optimum temperature is num degrees celsius", sem ligações indiretas. O critério não reconhece paráfrases: algumas redações próximas às do desenvolvimento continuam elegíveis, como "Optimum temperature is about X degrees Celsius." (17 descrições) e "Optimum temperature is X to Y degrees Celsius." (17).
 
 ## Estado do trabalho
 
