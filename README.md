@@ -6,7 +6,7 @@
 
 Corpus de textos do **UniProt (Swiss-Prot)** que descrevem como a atividade ou a estabilidade de proteínas depende do **pH** e da **temperatura**. Cada descrição é guardada exatamente como aparece na fonte, junto com a proteína, a sequência, as evidências e a posição de onde foi retirada. Isso torna cada linha rastreável até o registro original.
 
-O corpus foi pensado para estudos futuros de processamento de linguagem natural. Na primeira etapa, o trabalho foi coletar, organizar, conferir e descrever os dados. Na segunda, 100 descrições de temperatura receberam anotações sobre o tipo de informação que apresentam, documentadas em [`anotacao_temperatura/README.md`](anotacao_temperatura/README.md). Não há treinamento de modelos nem previsão de propriedades.
+O corpus foi pensado para estudos futuros de processamento de linguagem natural. Na primeira etapa, o trabalho foi coletar, organizar, conferir e descrever os dados. Na segunda, 100 descrições de temperatura receberam anotações sobre o tipo de informação que apresentam, documentadas em [`anotacao_temperatura/README.md`](anotacao_temperatura/README.md). Na terceira, um classificador por regras explícitas passou a sugerir essas categorias e foi comparado com as anotações, como descrito em [`classificacao_temperatura/README.md`](classificacao_temperatura/README.md). Na quarta, a versão final desse classificador é avaliada em 100 descrições novas, que não participaram da construção das regras, em [`avaliacao_temperatura/README.md`](avaliacao_temperatura/README.md). Não há treinamento de modelos nem previsão de propriedades.
 
 | Proteína | Organismo | Categoria | Texto original |
 | --- | --- | --- | --- |
@@ -49,6 +49,25 @@ python verificar_anotacao.py    # confere a tabela de anotações
 python resumo_anotacao.py       # gera o resumo das anotações
 ```
 
+Os da etapa 3:
+
+```bash
+cd codigo
+python gerar_referencia.py      # reúne as categorias humanas por descrição
+python classificar.py           # aplica as regras e grava as sugestões
+python comparar.py              # compara as sugestões com a referência e gera o resumo
+```
+
+E os da etapa 4, rodados da raiz do projeto:
+
+```bash
+python codigo/agrupar.py              # agrupa as descrições de temperatura (grupos_corpus.csv)
+python codigo/sortear_avaliacao.py    # sorteia as 100 descrições de avaliação (já executado; não refaz)
+python codigo/restaurar_amostra.py    # regrava a amostra a partir do corpus, conferindo o sorteio
+python codigo/sortear_revisao.py      # sorteia as 30 descrições da segunda anotação (já executado; não refaz)
+python codigo/verificar_avaliacao.py  # confere a anotação inicial
+```
+
 ## Como funciona
 
 ```mermaid
@@ -61,6 +80,9 @@ flowchart LR
     C -->|resumo.py| F["resumo.txt, resumo.csv<br/>e graficos.png"]
     C -->|sortear.py| H["resultados_csv/<br/>conferencia.csv"]
     C -->|sortear_temperatura.py| I["anotacao_temperatura/<br/>amostra e anotações de temperatura"]
+    I -->|classificar.py| J["classificacao_temperatura/<br/>regras, sugestões e comparação"]
+    C -->|agrupar.py| K["avaliacao_temperatura/<br/>grupos, amostra nova e anotações"]
+    J -->|versão 2 das regras| K
 ```
 
 1. O `coletar.py` consulta a API do UniProt, página por página, e salva cada resposta em `originais/` exatamente como chegou.
@@ -72,6 +94,8 @@ flowchart LR
 7. O `resumo.py` conta registros, descrições, proteínas e organismos, calcula o comprimento mediano dos textos, lista os textos mais repetidos e desenha os gráficos.
 8. O `sortear.py` sorteia as descrições da conferência manual, 10 de pH e 10 de temperatura, com **semente 42**. Respondendo `amostra`, o sorteio é feito em `corpus_amostra.jsonl`; respondendo `corpus`, em `corpus.jsonl`. As descrições vão para `resultados_csv/conferencia.csv`, que registra a semente e o arquivo sorteado e traz as colunas `resultado`, `problemas` e `correcao` para preencher à mão. A conferência do corpus é acrescentada ao mesmo arquivo, sem apagar a da amostra.
 9. Na etapa 2, o `sortear_temperatura.py` sorteia 100 descrições de temperatura do corpus completo, com **semente 42**, e as grava em `anotacao_temperatura/amostra_temperatura.csv`. As anotações são feitas à mão em `anotacoes_temperatura.csv`; o `verificar_anotacao.py` confere a tabela e o `resumo_anotacao.py` gera as contagens. Os detalhes estão em [`anotacao_temperatura/README.md`](anotacao_temperatura/README.md).
+10. Na etapa 3, o `gerar_referencia.py` reúne as categorias humanas de cada descrição, o `classificar.py` aplica as regras descritas em `classificacao_temperatura/regras.md` e o `comparar.py` compara as sugestões com a referência. Na versão 2 das regras, as 97 descrições comparáveis do desenvolvimento coincidiram com a referência. Os detalhes estão em [`classificacao_temperatura/README.md`](classificacao_temperatura/README.md).
+11. Na etapa 4, o `agrupar.py` reúne descrições iguais ou muito parecidas e exclui os grupos que tocam as 100 descrições da etapa 2. O `sortear_avaliacao.py` sorteia 100 descrições novas, com **semente 1042**, e o `sortear_revisao.py` separa 30 delas para uma segunda anotação, com **semente 1043**. A anotação inicial é conferida pelo `verificar_avaliacao.py`. As regras do classificador não mudam nesta etapa. Os detalhes estão em [`avaliacao_temperatura/README.md`](avaliacao_temperatura/README.md).
 
 ## Estrutura do projeto
 
@@ -96,6 +120,16 @@ prot-extractor/
 │   ├── predicoes_temperatura.csv            sugestões do classificador
 │   ├── comparacao_descricoes.csv            acertos, indevidas e omitidas por descrição
 │   └── resumo_classificacao.csv             cobertura, coincidência, precisão e revocação
+├── avaliacao_temperatura/                   etapa 4: avaliação do classificador em descrições novas
+│   ├── README.md                            documentação da etapa 4
+│   ├── guia_etapa4_avaliacao_independente_temperatura.md
+│   ├── grupos_corpus.csv                    agrupamento das descrições de temperatura e seleção
+│   ├── amostra_avaliacao.csv                100 descrições novas sorteadas
+│   ├── anotacoes_iniciais.csv               primeira anotação, preservada
+│   ├── anotacoes_temperatura.csv            anotações consolidadas
+│   └── revisao/
+│       ├── amostra_revisao.csv              30 descrições da segunda anotação
+│       └── anotacoes_revisor.csv            tabela da segunda anotação
 ├── codigo/
 │   ├── coletar.py                           coleta e extração
 │   ├── organiza_json.py                     cópias formatadas dos arquivos de originais/
@@ -109,7 +143,12 @@ prot-extractor/
 │   ├── resumo_anotacao.py                   resumo das anotações (etapa 2)
 │   ├── gerar_referencia.py                  referência por descrição (etapa 3)
 │   ├── classificar.py                       classificador por regras (etapa 3)
-│   └── comparar.py                          comparação e resumo dos resultados (etapa 3)
+│   ├── comparar.py                          comparação e resumo dos resultados (etapa 3)
+│   ├── agrupar.py                           agrupamento das descrições de temperatura (etapa 4)
+│   ├── sortear_avaliacao.py                 sorteio das 100 descrições de avaliação (etapa 4)
+│   ├── restaurar_amostra.py                 regravação da amostra de avaliação a partir do corpus (etapa 4)
+│   ├── sortear_revisao.py                   sorteio das 30 descrições da segunda anotação (etapa 4)
+│   └── verificar_avaliacao.py               verificações da anotação inicial (etapa 4)
 ├── originais/                               respostas do UniProt, com o conteúdo sem edição
 │   ├── coleta.json                          consulta, datas, versão do UniProt e páginas baixadas
 │   └── pagina_0001.json …                   253 páginas, como chegaram da API
@@ -221,8 +260,16 @@ Uma nova consulta ao site pode trazer registros atualizados. Por isso, a referê
 
 - [x] Revisão das anotações e guia de anotação 1.1
 - [x] Referência por descrição (`referencia_descricoes.csv`)
-- [ ] Regras e primeira versão do classificador (entrega intermediária)
-- [ ] Comparação, resumo e análise de erros (entrega final)
+- [x] Regras e primeira versão do classificador (entrega intermediária)
+- [x] Comparação, resumo e análise de erros (entrega final)
+
+**Etapa 4: avaliação do classificador em descrições novas**
+
+- [x] Agrupamento do corpus e sorteio de 100 descrições novas (semente 1042)
+- [x] Material da segunda anotação, 30 descrições (semente 1043)
+- [x] Anotação inicial das 100 descrições (200 anotações)
+- [ ] Concordância com a segunda anotação e referência consolidada
+- [ ] Execução da versão 2 do classificador, comparação e análise de erros
 
 ## Fonte e licença dos dados
 

@@ -31,12 +31,14 @@ Os padrões, a ordem das regras, a divisão em frases e os critérios de classif
 Da raiz do projeto:
 
 ```bash
-python codigo/agrupar.py            # agrupa as descrições de temperatura e grava grupos_corpus.csv
-python codigo/sortear_avaliacao.py  # sorteia os 100 grupos e grava amostra_avaliacao.csv
-python codigo/sortear_revisao.py    # sorteia as 30 descrições da segunda anotação e grava revisao/
+python codigo/agrupar.py              # agrupa as descrições de temperatura e grava grupos_corpus.csv
+python codigo/sortear_avaliacao.py    # sorteia os 100 grupos e grava amostra_avaliacao.csv
+python codigo/restaurar_amostra.py    # regrava amostra_avaliacao.csv a partir do corpus, conferindo o sorteio
+python codigo/sortear_revisao.py      # sorteia as 30 descrições da segunda anotação e grava revisao/
+python codigo/verificar_avaliacao.py  # confere o formato da anotação inicial
 ```
 
-O `agrupar.py` não sobrescreve um `grupos_corpus.csv` existente. Se o arquivo já existir, ele refaz o agrupamento e confere: se o resultado for idêntico, avisa e não altera nada; se for diferente, para com erro. Os dois scripts de sorteio também não refazem um sorteio já gravado: se os arquivos de saída existirem, param sem alterar nada.
+O `agrupar.py` não sobrescreve um `grupos_corpus.csv` existente. Se o arquivo já existir, ele refaz o agrupamento e confere: se o resultado for idêntico, avisa e não altera nada; se for diferente, para com erro. Os dois scripts de sorteio também não refazem um sorteio já gravado: se os arquivos de saída existirem, param sem alterar nada. O `restaurar_amostra.py` só regrava a amostra quando o sorteio refeito coincide com a coluna `selecionado` do `grupos_corpus.csv`.
 
 Os comandos de classificação e comparação serão acrescentados aqui.
 
@@ -140,9 +142,29 @@ Os 1184 grupos elegíveis foram ordenados por `grupo_id`, e 100 foram sorteados 
 
 A amostra tem 100 identificadores, 100 grupos e 100 proteínas diferentes, sem grupo ou proteína em comum com o desenvolvimento. Dos grupos sorteados, 90 têm uma única descrição. A seleção foi preservada no commit `bac4b69` (tag `etapa4-amostra`), antes do início da anotação, e não será alterada.
 
+**Correção do arquivo da amostra.** O `amostra_avaliacao.csv` guardado no commit `bac4b69` tinha espaços antes do cabeçalho, o que impedia a leitura da coluna `description_id`. O arquivo foi regravado por `codigo/restaurar_amostra.py`, que refaz o sorteio com a semente 1042, confere que as 100 descrições são as marcadas como `sim` na coluna `selecionado` do `grupos_corpus.csv` e copia de novo os registros do corpus, sem alterar os textos. A correção foi feita depois da anotação inicial e não mudou nenhuma descrição da amostra.
+
 ## Segunda anotação
 
 Antes da anotação, as 100 descrições da amostra foram ordenadas por `description_id`, e 30 foram sorteadas sem reposição com `random.Random(1043).sample` (`codigo/sortear_revisao.py`, Python 3.14.8). Como o sorteio foi feito antes da anotação, ele não depende das categorias nem das dúvidas encontradas. As 30 descrições estão em `revisao/amostra_revisao.csv`, e `revisao/anotacoes_revisor.csv` é a tabela vazia em que o revisor registra sua leitura. O revisor recebe só esses dois arquivos e o guia de anotação 1.1, sem as anotações do aluno, suas observações ou as previsões do programa.
+
+## Anotação inicial
+
+As 100 descrições foram anotadas por Ricardo Risson Machado com o guia de anotação 1.1, usando apenas o `text_original`, sem executar o classificador nessas descrições e sem consultar artigos. Citações no fim de uma afirmação ficaram fora do trecho, como na etapa 2. A primeira versão está em `anotacoes_iniciais.csv`, preservada no commit da tag `etapa4-intermediaria`; as decisões posteriores vão para a cópia `anotacoes_temperatura.csv`.
+
+| | |
+| --- | --- |
+| Anotações | 200 |
+| `temperatura_otima` | 76 |
+| `atividade_em_temperatura` | 21 |
+| `estabilidade_termica` | 103 |
+| `condicao_experimental` | 0 |
+| `outra_informacao` | 0 |
+| `indefinida` | 0 |
+| Status | 200 `anotado`, 0 `pendente` |
+| Descrições com pendência | 0 |
+
+A tabela foi conferida com `codigo/verificar_avaliacao.py`: identificadores únicos e em sequência na ordem do texto, as 100 descrições cobertas, categorias e status válidos, trechos encontrados literalmente no `text_original` e observação nas linhas `pendente` e `outra_informacao`.
 
 ## Estado do trabalho
 
@@ -153,7 +175,7 @@ Antes da anotação, as 100 descrições da amostra foram ordenadas por `descrip
 - [x] Agrupamento do corpus (`grupos_corpus.csv`)
 - [x] Sorteio de 100 grupos elegíveis, semente 1042 (`amostra_avaliacao.csv`)
 - [x] Material da segunda anotação, 30 descrições com semente 1043 (`revisao/`)
-- [ ] Anotação das 100 descrições (`anotacoes_iniciais.csv`)
+- [x] Anotação das 100 descrições (`anotacoes_iniciais.csv`)
 
 **Entrega final**
 
